@@ -1,3 +1,60 @@
+<?php
+include __DIR__ . '/../../config/koneksi.php';
+
+$errors = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama = trim($_POST['nama'] ?? '');
+    $no_hp = trim($_POST['no_hp'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $konfirmasi = $_POST['konfirmasi_password'] ?? '';
+
+    if ($nama === '' || $no_hp === '' || $email === '' || $password === '' || $konfirmasi === '') {
+        $errors[] = 'Semua field wajib diisi.';
+    }
+
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Format email tidak valid.';
+    }
+
+    if ($password !== $konfirmasi) {
+        $errors[] = 'Password dan konfirmasi tidak sama.';
+    }
+
+    if ($password !== '' && strlen($password) < 6) {
+        $errors[] = 'Password minimal 6 karakter.';
+    }
+
+    if (empty($errors)) {
+        // cek email unik
+        $stmt = mysqli_prepare($koneksi, "SELECT id FROM users WHERE email = ? LIMIT 1");
+        mysqli_stmt_bind_param($stmt, 's', $email);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_store_result($stmt);
+        if (mysqli_stmt_num_rows($stmt) > 0) {
+            $errors[] = 'Email sudah terdaftar.';
+        }
+        mysqli_stmt_close($stmt);
+    }
+
+    if (empty($errors)) {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $role = 'mahasiswa';
+        $stmt = mysqli_prepare($koneksi, "INSERT INTO users (nama, no_hp, email, password, role) VALUES (?,?,?,?,?)");
+        mysqli_stmt_bind_param($stmt, 'sssss', $nama, $no_hp, $email, $hash, $role);
+        if (mysqli_stmt_execute($stmt)) {
+            mysqli_stmt_close($stmt);
+            header('Location: login.php');
+            exit;
+        } else {
+            $errors[] = 'Gagal menyimpan data: ' . mysqli_error($koneksi);
+            mysqli_stmt_close($stmt);
+        }
+    }
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -57,28 +114,6 @@
 
             <form action="" method="post">
 
-                <!-- Nama -->
-                <div class="mb-3">
-                    <label class="form-label" for="nama">Nama Lengkap</label>
-                    <input type="text"
-                        class="form-control"
-                        placeholder="Masukkan nama lengkap kamu"
-                        id="nama"
-                        name="nama"
-                        required>
-                </div>
-
-                <!-- No HP -->
-                <div class="mb-3">
-                    <label class="form-label" for="no_hp">No HP</label>
-                    <input type="tel"
-                        class="form-control"
-                        placeholder="Masukkan nomor HP aktif"
-                        id="no_hp"
-                        name="no_hp"
-                        required>
-                </div>
-
                 <!-- Email -->
                 <div class="mb-3">
                     <label class="form-label" for="email">Email Address</label>
@@ -88,6 +123,15 @@
                         id="email"
                         name="email"
                         required>
+                </div>
+
+                <!-- role -->
+                <div class="mb-3">
+                    <label class="form-label" for="role">Daftar Sebagai</label>
+                    <select class="form-select" id="role" name="role" required>
+                        <option value="mahasiswa" selected>Mahasiswa</option>
+                        <option value="admin">Admin</option>
+                    </select>
                 </div>
 
                 <!-- Password -->

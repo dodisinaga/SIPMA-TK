@@ -53,7 +53,7 @@
         <div class="login-card">
             <h1 class="text-center">Portal Magang Teknik Komputer</h1>
 
-            <form action="../../controllers/authControllers.php" method="POST">
+            <form action="../../config/proses-login.php" method="POST">
 
                 <!-- Email -->
                 <div class="mb-3">
@@ -78,7 +78,7 @@
                 </div>
 
                 <!-- Button -->
-                <button type="submit" class="btn btn-primary w-100 mt-3 py-2">
+                <button type="submit" class="btn btn-primary w-100 mt-3 py-2" name="login">
                     Masuk
                 </button>
 

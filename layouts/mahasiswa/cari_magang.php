@@ -1,6 +1,9 @@
 <?php
-// This file is intended to be included into pages that already load Bootstrap CSS/JS.
-// It renders a centered search card. No <html>/<body> wrappers or scripts are included.
+// This file renders a search card + daftar lowongan untuk mahasiswa.
+// If `$koneksi` belum tersedia, include koneksi database.
+if (!isset($koneksi)) {
+    include __DIR__ . '/../../config/koneksi.php';
+}
 ?>
 
 <div class="search-component py-4">
@@ -9,7 +12,7 @@
             <div class="col-12">
                 <div class="card shadow-sm p-4 rounded">
                     <h4 class="mb-3 text-center">Temukan Lowongan Magang</h4>
-                    <form class="d-flex gap-2" role="search">
+                    <form class="d-flex gap-2" role="search" method="get" action="">
                         <input class="form-control form-control-lg rounded-start" type="search" name="q" placeholder="Cari magang, perusahaan, lokasi..." aria-label="Search" />
                         <button class="btn btn-primary btn-lg rounded-end" type="submit">Cari</button>
                     </form>
@@ -19,157 +22,55 @@
         </div>
     </div>
 </div>
-<section class="py-5">
-    <div class="container">
-        <h3 class="mb-4">Lowongan Terbaru</h3>
-        <div class="row g-4 mb-3">
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="d-flex align-items-center justify-content-center p-3" style="height:160px;">
-                        <img src="/SIPMA-TK/assets/images/logo-SIPMA-TK.png" class="img-fluid" alt="Company logo" style="max-height:120px; object-fit:contain;">
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Frontend Intern</h5>
-                        <p class="text-muted mb-1">PT. Contoh Perusahaan • Jakarta</p>
-                        <p class="card-text small mb-3">Bergabung untuk mengembangkan antarmuka pengguna dan komponen UI menggunakan Bootstrap & React.</p>
-                        <div class="mt-auto  mb-3">
-                            <span class="badge bg-success-subtle text-success p-2">Magang</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">6 bulan</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">on site</span>
-                            <br>
-                        </div>
-                        <div class="div">
-                            <a href="#" class="btn btn-sm btn-primary p-2 w-100">Daftar</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="d-flex align-items-center justify-content-center p-3" style="height:160px;">
-                        <img src="/SIPMA-TK/assets/images/never-give-up-min-min.png" class="img-fluid" alt="Company" style="max-height:120px; object-fit:cover;">
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Backend Intern</h5>
-                        <p class="text-muted mb-1">CV. Solusi Teknologi • Bandung</p>
-                        <p class="card-text small mb-3">Bekerja pada API, database, dan integrasi sistem menggunakan PHP/Node.js.</p>
-                        <div class="mt-auto  mb-3">
-                            <span class="badge bg-success-subtle text-success p-2">Magang</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">6 bulan</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">on site</span>
-                            <br>
-                        </div>
-                        <div class="div">
-                            <a href="#" class="btn btn-sm btn-primary p-2 w-100">Daftar</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!-- Daftar lowongan -->
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Daftar Lowongan Aktif</h4>
+            <div class="row">
+                <?php
+                $query = "SELECT * FROM lowongan ORDER BY id DESC";
+                $tampil = mysqli_query($koneksi, $query);
 
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="d-flex align-items-center justify-content-center p-3" style="height:160px;">
-                        <img src="/SIPMA-TK/assets/images/picture1.png" class="img-fluid" alt="Company" style="max-height:120px; object-fit:cover;">
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">UI/UX Intern</h5>
-                        <p class="text-muted mb-1">StartUp ABC • Remote</p>
-                        <p class="card-text small mb-3">Membantu merancang prototipe dan pengalaman pengguna untuk aplikasi web.</p>
-                        <div class="mt-auto  mb-3">
-                            <span class="badge bg-success-subtle text-success p-2">Magang</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">6 bulan</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">on site</span>
-                            <br>
-                        </div>
-                        <div class="div">
-                            <a href="#" class="btn btn-sm btn-primary p-2 w-100">Daftar</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                if ($tampil && mysqli_num_rows($tampil) > 0) {
+                    while ($data = mysqli_fetch_assoc($tampil)) {
+                ?>
+                        <div class="col-12 col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="d-flex align-items-center justify-content-center p-3 bg-white rounded-top" style="height:120px;">
+                                    <img src="../../assets/images/<?php echo htmlspecialchars($data['logo']); ?>"
+                                        class="img-fluid"
+                                        alt="Logo"
+                                        style="max-height:80px; object-fit:contain;">
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title fw-bold text-dark"><?php echo htmlspecialchars($data['posisi']); ?></h5>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-building"></i> <?php echo htmlspecialchars($data['perusahaan']); ?> •
+                                        <i class="bi bi-geo-alt"></i> <?php echo htmlspecialchars($data['lokasi']); ?>
+                                    </p>
+                                    <p class="card-text small text-secondary mb-3 flex-grow-1">
+                                        <?php echo substr(htmlspecialchars($data['deskripsi']), 0, 120) . '...'; ?>
+                                    </p>
 
-        </div>
-        <!-- 2 -->
-        <div class="row g-4 mb-3">
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="d-flex align-items-center justify-content-center p-3" style="height:160px;">
-                        <img src="/SIPMA-TK/assets/images/logo-SIPMA-TK.png" class="img-fluid" alt="Company logo" style="max-height:120px; object-fit:contain;">
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Frontend Intern</h5>
-                        <p class="text-muted mb-1">PT. Contoh Perusahaan • Jakarta</p>
-                        <p class="card-text small mb-3">Bergabung untuk mengembangkan antarmuka pengguna dan komponen UI menggunakan Bootstrap & React.</p>
-                        <div class="mt-auto  mb-3">
-                            <span class="badge bg-success-subtle text-success p-2">Magang</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">6 bulan</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">on site</span>
-                            <br>
-                        </div>
-                        <div class="div">
-                            <a href="#" class="btn btn-sm btn-primary p-2 w-100">Daftar</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                                    <div class="mb-3">
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><?php echo htmlspecialchars($data['tipe']); ?></span>
+                                        <span class="badge bg-light text-dark border"><?php echo htmlspecialchars($data['durasi']); ?></span>
+                                        <span class="badge bg-light text-dark border"><?php echo htmlspecialchars($data['work_mode']); ?></span>
+                                    </div>
 
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="d-flex align-items-center justify-content-center p-3" style="height:160px;">
-                        <img src="/SIPMA-TK/assets/images/never-give-up-min-min.png" class="img-fluid" alt="Company" style="max-height:120px; object-fit:cover;">
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Backend Intern</h5>
-                        <p class="text-muted mb-1">CV. Solusi Teknologi • Bandung</p>
-                        <p class="card-text small mb-3">Bekerja pada API, database, dan integrasi sistem menggunakan PHP/Node.js.</p>
-                        <div class="mt-auto  mb-3">
-                            <span class="badge bg-success-subtle text-success p-2">Magang</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">6 bulan</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">on site</span>
-                            <br>
+                                    <a href="#" class="btn btn-outline-primary btn-sm w-100 mt-auto">Daftar</a>
+                                </div>
+                            </div>
                         </div>
-                        <div class="div">
-                            <a href="#" class="btn btn-sm btn-primary p-2 w-100">Daftar</a>
-                        </div>
-                    </div>
-                </div>
+                <?php
+                    }
+                } else {
+                    echo '<div class="col-12"><p class="text-muted">Belum ada lowongan saat ini.</p></div>';
+                }
+                ?>
             </div>
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="d-flex align-items-center justify-content-center p-3" style="height:160px;">
-                        <img src="/SIPMA-TK/assets/images/picture1.png" class="img-fluid" alt="Company" style="max-height:120px; object-fit:cover;">
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">UI/UX Intern</h5>
-                        <p class="text-muted mb-1">StartUp ABC • Remote</p>
-                        <p class="card-text small mb-3">Membantu merancang prototipe dan pengalaman pengguna untuk aplikasi web.</p>
-                        <div class="mt-auto  mb-3">
-                            <span class="badge bg-success-subtle text-success p-2">Magang</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">6 bulan</span>
-                            <span class="badge bg-secondary-subtle text-dark p-2">on site</span>
-                            <br>
-                        </div>
-                        <div class="div">
-                            <a href="#" class="btn btn-sm btn-primary p-2 w-100">Daftar</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Pagination (placeholder) -->
-            <div class="mt-4 d-flex justify-content-center">
-                <nav aria-label="Page navigation">
-                    <ul class="pagination">
-                        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                    </ul>
-                </nav>
-            </div>
-
         </div>
     </div>
-</section>
+</div>
